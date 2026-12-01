@@ -1,5 +1,6 @@
 # apps/dashboard/views.py
 import datetime
+from django.contrib.auth import logout
 from django.contrib import messages
 from django.shortcuts import redirect, render, get_object_or_404
 from django.db.models import Q, Count, Subquery, Avg
@@ -9,10 +10,10 @@ from django.views.decorators.http import require_POST
 
 def logout_view(request):
     request.session.flush()
+    
     messages.success(request, 'You have been logged out successfully.')
+    
     return redirect('account:login')
-
-# apps/dashboard/views.py
 
 def home(request):
     if 'user_id' not in request.session:

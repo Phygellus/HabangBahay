@@ -150,6 +150,18 @@
         function toggleSidebar() {
             document.getElementById("sidebar").classList.toggle("active");
         }
+        let idleTime = 0;
+        // Reset idle time on mouse movement or key press
+        document.addEventListener('mousemove', function() { idleTime = 0; });
+        document.addEventListener('keypress', function() { idleTime = 0; });
+        
+        // Check every minute (60000 ms)
+        setInterval(function() {
+            idleTime++;
+            if (idleTime >= 15) { // 15 minutes
+                window.location.href = "{% url 'dashboard:logout' %}";
+            }
+        }, 60000); // 1 minute
     </script>
 </body>
 </html>
