@@ -62,48 +62,55 @@
             <h2>Available Properties</h2>
             <span class="badge">{{ houses|length }} available</span>
         </div>
-
         <div class="house-grid">
             {% for house in houses %}
-            <a href="{% url 'dashboard:house_detail' house.id %}" style="text-decoration: none; color: inherit;">
-                <div class="house-img-placeholder">
-                    <span>🏠</span>
-                </div>
-            </a>
-            <div class="house-content">
-                <div class="house-top">
-                    <h3>{{ house.address }}</h3>
-                    <span class="house-price">₱{{ house.price|floatformat:"0" }}<small>/mo</small></span>
-                </div>    
-                <div class="house-details">
-                    <span>🛏️ {{ house.rooms }} Rooms</span>
-                    <span>👤 {{ house.gender }}</span>
-                </div>
-                    
-                <p class="house-desc">{{ house.description|truncatewords:15 }}</p>
-                    
-                <!-- Inside home.html, find the house footer -->
-                <div class="house-footer">
-                    <div class="owner-info">
-                        <div class="mini-avatar"></div>
-                        <span>By {{ house.owner.username }}</span>
+            <div class="house-card">
+                <!-- Clickable Image -->
+                <a href="{% url 'dashboard:house_detail' house.id %}" style="text-decoration: none;">
+                    <div class="house-img-placeholder">
+                        <span>🏠</span>
                     </div>
-                    <div class="action-buttons">
-                        {% if house.latitude and house.longitude %}
-                            <a href="https://www.google.com/maps?q={{ house.latitude }},{{ house.longitude }}" 
-                            target="_blank" class="btn-view-map" title="View on Map">
-                            📍 Map
-                            </a>
-                        {% endif %}
+                </a>
+                
+                <div class="house-content">
+                    <!-- Address & Price -->
+                    <div class="house-top">
+                        <a href="{% url 'dashboard:house_detail' house.id %}" style="text-decoration: none; color: inherit; flex-grow: 1;">
+                            <h3>{{ house.address }}</h3>
+                        </a>
+                        <span class="house-price">₱{{ house.price|floatformat:"0" }}<small>/mo</small></span>
+                    </div>
+                    
+                    <!-- Details -->
+                    <div class="house-details">
+                        <span>🛏️ {{ house.rooms }} Rooms</span>
+                        <span>👤 {{ house.gender }}</span>
+                    </div>
+                    
+                    <!-- Description -->
+                    <p class="house-desc">{{ house.description|truncatewords:15 }}</p>
+                    
+                    <!-- Footer -->
+                    <div class="house-footer">
+                        <div class="owner-info">
+                            <div class="mini-avatar"></div>
+                            <span>By {{ house.owner.username }}</span>
+                        </div>
                         
-                        <!-- NEW: Check if already renting -->
-                        {% if house.id in rented_house_ids %}
-                            <button class="btn-rent" style="background-color: #888; cursor: not-allowed;" disabled>
-                                Currently Renting
-                            </button>
-                        {% else %}
-                            <a href="{% url 'dashboard:payment' house.id %}" class="btn-rent">Rent Now</a>
-                        {% endif %}
+                        <div class="action-buttons">
+                            {% if house.latitude and house.longitude %}
+                                <a href="https://www.google.com/maps?q={{ house.latitude }},{{ house.longitude }}" 
+                                target="_blank" class="btn-view-map" title="View on Map">
+                                📍 Map
+                                </a>
+                            {% endif %}
+                            
+                            {% if house.id in rented_house_ids %}
+                                <span class="badge-renting">Currently Renting</span>
+                            {% else %}
+                                <a href="{% url 'dashboard:payment' house.id %}" class="btn-rent">Rent Now</a>
+                            {% endif %}
+                        </div>
                     </div>
                 </div>
             </div>
