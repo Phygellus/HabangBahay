@@ -16,4 +16,5 @@ urlpatterns = [
     path('owner-houses/', views.owner_houses, name='owner_houses'),
     path('renter-houses/', views.renter_houses, name='renter_houses'),
     path('transactions/', views.transaction_history, name='transaction_history'),
+    path('house/<int:house_id>/', views.house_detail, name='house_detail'),
 ]

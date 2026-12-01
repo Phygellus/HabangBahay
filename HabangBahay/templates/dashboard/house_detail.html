@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ house.address }} - HABANGBAHAY</title>
+    {% load static %}
+    <!-- Link to the new CSS file -->
+    <link rel="stylesheet" href="{% static 'css/dashboard/house_detail.css' %}">
+    
+    <!-- Leaflet Map CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+</head>
+<body>
+
+    <div class="top-bar">
+        <a href="{% url 'dashboard:home' %}" class="back-btn">← Back to Home</a>
+    </div>
+
+    <div class="detail-container">
+        <div class="detail-card">
+            
+            <!-- Header -->
+            <div class="detail-header">
+                <h1>{{ house.address }}</h1>
+                <div class="detail-price">
+                    ₱{{ house.price|floatformat:"0" }}<small>/mo</small>
+                </div>
+            </div>
+
+            <!-- Body -->
+            <div class="detail-body">
+                
+                <!-- Left Side: Info -->
+                <div class="detail-info">
+                    <div class="info-group">
+                        <div class="info-label">Owner</div>
+                        <div class="info-value">{{ house.owner.username }}</div>
+                    </div>
+
+                    <div class="info-group">
+                        <div class="info-label">Room Details & Rules</div>
+                        <div class="tags">
+                            <span class="tag">🛏️ {{ house.rooms }} Rooms</span>
+                            <span class="tag">👤 {{ house.gender }} Only</span>
+                            <span class="tag">📌 {{ house.availability_status }}</span>
+                        </div>
+                    </div>
+
+                    <div class="info-group">
+                        <div class="info-label">Description</div>
+                        <div class="description-box">
+                            {{ house.description }}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Side: Map -->
+                <div class="map-wrapper">
+                    <div id="detail-map"></div>
+                </div>
+
+            </div>
+
+            <!-- Footer -->
+            <div class="detail-footer">
+                <a href="{% url 'dashboard:home' %}" class="back-link">← Go Back</a>
+                
+                {% if not is_owner %}
+                    <a href="{% url 'dashboard:payment' house.id %}" class="btn-rent">
+                        Rent This House
+                    </a>
+                {% else %}
+                    <a href="{% url 'dashboard:edit_house' house.id %}" class="btn-edit">
+                        ✏️ Edit Property
+                    </a>
+                {% endif %}
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Leaflet Map JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            // Pass Django variables to JS
+            const lat = "{{ lat|default:'' }}";
+            const lng = "{{ lng|default:'' }}";
+            
+            // Default center if no coords (e.g., Manila)
+            const defaultLat = 14.5995;
+            const defaultLng = 120.9842;
+
+            // Initialize Map
+            const map = L.map('detail-map').setView([lat || defaultLat, lng || defaultLng], 15);
+
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© OpenStreetMap contributors'
+            }).addTo(map);
+
+            // Add marker if coords exist
+            if (lat && lng) {
+                L.marker([lat, lng]).addTo(map)
+                    .bindPopup("<b>{{ house.address }}</b>")
+                    .openPopup();
+            }
+        });
+    </script>
+</body>
+</html>

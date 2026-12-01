@@ -368,3 +368,32 @@ def transaction_history(request):
         'username': user.username,
         'transactions': transactions,
     })
+
+def house_detail(request, house_id):
+    if 'user_id' not in request.session:
+        messages.error(request, 'Please login first.')
+        return redirect('account:login')
+    
+    user = User.objects.get(id=request.session['user_id'])
+    house = get_object_or_404(House, id=house_id)
+
+    # Extract lat/lng for the map from the LocationField (format: "lat,lng")
+    lat, lng = None, None
+    if house.location:
+        try:
+            # Assuming house.location is stored as a string "14.5995,120.9842"
+            coords = str(house.location).split(',')
+            if len(coords) == 2:
+                lat = coords[0].strip()
+                lng = coords[1].strip()
+        except Exception:
+            pass
+
+    context = {
+        'username': user.username,
+        'house': house,
+        'lat': lat,
+        'lng': lng,
+        'is_owner': house.owner.id == user.id
+    }
+    return render(request, 'dashboard/house_detail.html', context)

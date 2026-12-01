@@ -65,28 +65,26 @@
 
         <div class="house-grid">
             {% for house in houses %}
-            <div class="house-card">
-                <!-- Decorative Image Placeholder -->
+            <a href="{% url 'dashboard:house_detail' house.id %}" style="text-decoration: none; color: inherit;">
                 <div class="house-img-placeholder">
                     <span>🏠</span>
                 </div>
-                
-                <div class="house-content">
-                    <div class="house-top">
-                        <h3>{{ house.address }}</h3>
-                        <span class="house-price">₱{{ house.price|floatformat:"0" }}<small>/mo</small></span>
-                    </div>
+            </a>
+            <div class="house-content">
+                <div class="house-top">
+                    <h3>{{ house.address }}</h3>
+                    <span class="house-price">₱{{ house.price|floatformat:"0" }}<small>/mo</small></span>
+                </div>    
+                <div class="house-details">
+                    <span>🛏️ {{ house.rooms }} Rooms</span>
+                    <span>👤 {{ house.gender }}</span>
+                </div>
                     
-                    <div class="house-details">
-                        <span>🛏️ {{ house.rooms }} Rooms</span>
-                        <span>👤 {{ house.gender }}</span>
-                    </div>
+                <p class="house-desc">{{ house.description|truncatewords:15 }}</p>
                     
-                    <p class="house-desc">{{ house.description|truncatewords:15 }}</p>
-                    
-                    <div class="house-footer">
-                        <div class="owner-info">
-                            <div class="mini-avatar"></div>
+                <div class="house-footer">
+                    <div class="owner-info">
+                        <div class="mini-avatar"></div>
                             <span>By {{ house.owner.username }}</span>
                         </div>
                         <a href="{% url 'dashboard:payment' house.id %}" class="btn-rent">Rent Now</a>
