@@ -66,17 +66,25 @@
             <div class="detail-footer">
                 <a href="{% url 'dashboard:home' %}" class="back-link">← Go Back</a>
                 
-                {% if not is_owner %}
-                    <a href="{% url 'dashboard:payment' house.id %}" class="btn-rent">
-                        Rent This House
-                    </a>
-                {% else %}
+                {% if is_owner %}
+                    <!-- Owner Actions -->
                     <a href="{% url 'dashboard:edit_house' house.id %}" class="btn-edit">
                         ✏️ Edit Property
                     </a>
+                    
+                {% elif is_renting %}
+                    <!-- Already Renting Actions -->
+                    <span class="owner-text" style="color: #28a745; font-weight: bold;">
+                        ✅ You are currently renting this property
+                    </span>
+                    
+                {% else %}
+                    <!-- Rent Action -->
+                    <a href="{% url 'dashboard:payment' house.id %}" class="btn-rent">
+                        Rent This House
+                    </a>
                 {% endif %}
             </div>
-
         </div>
     </div>
 

@@ -82,12 +82,28 @@
                     
                 <p class="house-desc">{{ house.description|truncatewords:15 }}</p>
                     
+                <!-- Inside home.html, find the house footer -->
                 <div class="house-footer">
                     <div class="owner-info">
                         <div class="mini-avatar"></div>
-                            <span>By {{ house.owner.username }}</span>
-                        </div>
-                        <a href="{% url 'dashboard:payment' house.id %}" class="btn-rent">Rent Now</a>
+                        <span>By {{ house.owner.username }}</span>
+                    </div>
+                    <div class="action-buttons">
+                        {% if house.latitude and house.longitude %}
+                            <a href="https://www.google.com/maps?q={{ house.latitude }},{{ house.longitude }}" 
+                            target="_blank" class="btn-view-map" title="View on Map">
+                            📍 Map
+                            </a>
+                        {% endif %}
+                        
+                        <!-- NEW: Check if already renting -->
+                        {% if house.id in rented_house_ids %}
+                            <button class="btn-rent" style="background-color: #888; cursor: not-allowed;" disabled>
+                                Currently Renting
+                            </button>
+                        {% else %}
+                            <a href="{% url 'dashboard:payment' house.id %}" class="btn-rent">Rent Now</a>
+                        {% endif %}
                     </div>
                 </div>
             </div>

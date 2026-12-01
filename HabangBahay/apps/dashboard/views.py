@@ -5,11 +5,14 @@ from django.shortcuts import redirect, render, get_object_or_404
 from django.db.models import Q, Count, Subquery, Avg
 from apps.account.models import User, Sender, Receiver, House_Renter
 from .models import House, Payment, Message
+from django.views.decorators.http import require_POST
 
 def logout_view(request):
     request.session.flush()
     messages.success(request, 'You have been logged out successfully.')
     return redirect('account:login')
+
+# apps/dashboard/views.py
 
 def home(request):
     if 'user_id' not in request.session:
@@ -33,15 +36,21 @@ def home(request):
         houses = houses.filter(
             Q(gender=gender_filter) | Q(gender='Any')
         )
-    # -----------------------------
+
+    # NEW: Get a list of House IDs the user is currently renting
+    rented_house_ids = list(
+        House_Renter.objects.filter(user=user, status='Active').values_list('house_id', flat=True)
+    )
     
     context = {
         'username': user.username,
         'houses': houses,
         'query': query,
-        'gender_filter': gender_filter
+        'gender_filter': gender_filter,
+        'rented_house_ids': rented_house_ids, # <-- Pass to template
     }
     return render(request, 'dashboard/home.html', context)
+
 def payment(request, house_id):
     if 'user_id' not in request.session:
         messages.error(request, 'Please login first.')
@@ -50,9 +59,21 @@ def payment(request, house_id):
     user = User.objects.get(id=request.session['user_id'])
     house = get_object_or_404(House, id=house_id)
 
+    # 1. Check if they own it
     if house.owner.id == user.id:
         messages.error(request, "You cannot rent your own house.")
         return redirect('dashboard:home')
+
+    # 2. NEW CHECK: Are they already renting this house?
+    already_renting = House_Renter.objects.filter(
+        user=user, 
+        house=house, 
+        status='Active'
+    ).exists()
+
+    if already_renting:
+        messages.info(request, "You are already renting this house!")
+        return redirect('dashboard:house_detail', house_id=house.id)
 
     if request.method == 'POST':
         method = request.POST.get('payment_method')
@@ -306,6 +327,7 @@ def renter_houses(request):
                 'rentals': [],
             }
         renters[uid]['rentals'].append({
+            'rental_id': rental.id,  # <-- ADD THIS LINE
             'address': rental.house.address,
             'price': rental.house.price,
             'date_entered': rental.date_entered,
@@ -313,7 +335,6 @@ def renter_houses(request):
             'house_owner': rental.house.owner.username,
             'is_my_house': rental.house.owner_id == user.id,
         })
-
     context = {
         'username': user.username,
         'renters': renters.values(),
@@ -377,11 +398,11 @@ def house_detail(request, house_id):
     user = User.objects.get(id=request.session['user_id'])
     house = get_object_or_404(House, id=house_id)
 
-    # Extract lat/lng for the map from the LocationField (format: "lat,lng")
+    # --- 1. Extract lat/lng for the map ---
     lat, lng = None, None
     if house.location:
         try:
-            # Assuming house.location is stored as a string "14.5995,120.9842"
+            # The LocationField stores data as a string "lat,lng"
             coords = str(house.location).split(',')
             if len(coords) == 2:
                 lat = coords[0].strip()
@@ -389,12 +410,20 @@ def house_detail(request, house_id):
         except Exception:
             pass
 
+    # --- 2. Check if the current user is already renting ---
+    is_renting = House_Renter.objects.filter(
+        user=user, 
+        house=house, 
+        status='Active'
+    ).exists()
+
     context = {
         'username': user.username,
         'house': house,
-        'lat': lat,
-        'lng': lng,
-        'is_owner': house.owner.id == user.id
+        'lat': lat,         # <-- This was missing!
+        'lng': lng,         # <-- This was missing!
+        'is_owner': house.owner.id == user.id,
+        'is_renting': is_renting,
     }
     return render(request, 'dashboard/house_detail.html', context)
 
@@ -461,3 +490,30 @@ def edit_house(request, house_id):
         'current_lng': current_lng,
     }
     return render(request, 'dashboard/edit_house.html', context)
+
+@require_POST
+def end_lease(request, rental_id):
+    if 'user_id' not in request.session:
+        messages.error(request, 'Please login first.')
+        return redirect('account:login')
+    
+    user = User.objects.get(id=request.session['user_id'])
+    rental = get_object_or_404(House_Renter, id=rental_id)
+
+    # Security check: Only the owner of the house can end the lease
+    if rental.house.owner.id != user.id:
+        messages.error(request, "You do not have permission to end this lease.")
+        return redirect('dashboard:home')
+
+    # Update the status to Inactive
+    rental.status = 'Inactive'
+    rental.save()
+
+    # Optionally: Make the house available again if there are no more active renters
+    active_renters = House_Renter.objects.filter(house=rental.house, status='Active').count()
+    if active_renters == 0:
+        rental.house.availability_status = 'Available'
+        rental.house.save()
+
+    messages.success(request, f"Successfully ended the lease for {rental.user.username}.")
+    return redirect('dashboard:renter_houses') # Redirect back to the list

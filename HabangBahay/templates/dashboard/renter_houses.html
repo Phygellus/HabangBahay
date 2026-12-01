@@ -59,6 +59,7 @@
                     </span>
                 </div>
 
+                <!-- Inside renter_houses.html -->
                 <table class="report-table">
                     <thead>
                         <tr>
@@ -67,6 +68,8 @@
                             <th>Price</th>
                             <th>Date Entered</th>
                             <th>Status</th>
+                            <!-- NEW COLUMN -->
+                            <th>Action</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -86,10 +89,23 @@
                                     {{ rental.status }}
                                 </span>
                             </td>
+                            <!-- NEW ACTION BUTTON -->
+                            <td>
+                                {% if rental.is_my_house and rental.status == 'Active' %}
+                                    <form method="POST" action="{% url 'dashboard:end_lease' rental.rental_id %}" style="display:inline;">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn-end-lease" onclick="return confirm('Are you sure you want to end this lease?');">
+                                            End Lease
+                                        </button>
+                                    </form>
+                                {% else %}
+                                    -
+                                {% endif %}
+                            </td>
                         </tr>
                         {% endfor %}
                     </tbody>
-                </table>
+                </table>            
             </div>
             {% endfor %}
         {% else %}

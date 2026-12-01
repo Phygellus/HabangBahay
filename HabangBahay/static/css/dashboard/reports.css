@@ -110,3 +110,18 @@ body { background-color: #e5dbd0; font-family: 'Segoe UI', Arial, sans-serif; mi
     transition: background 0.2s;
 }
 .btn-primary:hover { background-color: #e0b48a; }
+
+.btn-end-lease {
+    background-color: #f8d7da;
+    color: #721c24;
+    border: 1px solid #f5c6cb;
+    padding: 6px 12px;
+    border-radius: 15px;
+    font-size: 12px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+.btn-end-lease:hover {
+    background-color: #f5c6cb;
+}
