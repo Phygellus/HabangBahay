@@ -397,3 +397,67 @@ def house_detail(request, house_id):
         'is_owner': house.owner.id == user.id
     }
     return render(request, 'dashboard/house_detail.html', context)
+
+def edit_house(request, house_id):
+    if 'user_id' not in request.session:
+        messages.error(request, 'Please login first.')
+        return redirect('account:login')
+    
+    user = User.objects.get(id=request.session['user_id'])
+    house = get_object_or_404(House, id=house_id)
+
+    # Security check: Only the owner can edit
+    if house.owner.id != user.id:
+        messages.error(request, "You do not have permission to edit this house.")
+        return redirect('dashboard:home')
+
+    # Parse existing location string ("lat,lng") into separate variables for the map
+    current_lat, current_lng = '', ''
+    if house.location:
+        try:
+            coords = str(house.location).split(',')
+            if len(coords) == 2:
+                current_lat = coords[0].strip()
+                current_lng = coords[1].strip()
+        except Exception:
+            pass
+
+    if request.method == 'POST':
+        address = request.POST.get('address')
+        price = request.POST.get('price')
+        description = request.POST.get('description')
+        gender = request.POST.get('gender')
+        rooms = request.POST.get('rooms')
+        
+        latitude = request.POST.get('latitude')
+        longitude = request.POST.get('longitude')
+
+        if not address or not price or not description or not rooms:
+            messages.error(request, 'Please fill in all required fields.')
+        else:
+            # Reformat location
+            location_data = None
+            if latitude and longitude:
+                location_data = f"{latitude},{longitude}"
+
+            # Update the house object
+            house.address = address
+            house.price = price
+            house.description = description
+            house.gender = gender
+            house.rooms = rooms
+            if location_data:
+                house.location = location_data
+            
+            house.save()
+
+            messages.success(request, f"Successfully updated {house.address}!")
+            return redirect('dashboard:house_detail', house_id=house.id)
+
+    context = {
+        'username': user.username,
+        'house': house,
+        'current_lat': current_lat,
+        'current_lng': current_lng,
+    }
+    return render(request, 'dashboard/edit_house.html', context)
